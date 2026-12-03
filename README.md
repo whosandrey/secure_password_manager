@@ -1,117 +1,59 @@
-# secure_password_manager
+# Secure Password Manager
 
-Semester project for ICS0022 Secure Programming at TalTech,
-Autumn 2026.
+Semester project for ICS0022 Secure Programming at TalTech, autumn 2026.
 
-## Project status
+This C17 application stores up to 16 credentials in an encrypted local vault.
+It is an educational project for Linux.
 
-It can create an encrypted vault locally, which can have one credential.
-The encrypted vault can only be accessed with the right master password.
+## Build and test
 
-The service name and username are displayed after unlocking.
-The password stored will not be displayed in clear text.
-
-This project is for educational purposes only, and should not be used
-to store any real passwords.
-
-## Objective
-
-Create a local password manager that allows you to securely store usernames and passwords
-
-## Planned features
-
-- Authentication using a master password.
-- Encrypted storage of usernames and passwords.
-- User and password management.
-- A CLI that does not display passwords in plain text.
-- Validation of input data and safe handling of erroneous data.
-- Explicit clearing of memory buffers containing secrets.
-- Structured logging without revealing passwords, keys, or other sensitive data.
-- Security and functionality tests.
-
-## Planned CLI menu
-
-The application will use an interactive CLI.
-
-In lock mode:
-- Create a vault
-- Unlock an existing vault using the master password.
-- Log out.
-
-In unlock mode:
-- List users with passwords masked.
-- Add a credential.
-- Get a credential.
-- Update a credential.
-- Delete a credential.
-- Lock the vault and return to the locked menu.
-
-## Proposed technologies
-
-- C17 as the coding language.
-- libsodium for cryptography and sensitive memory utilities.
-- Linux as the target environment.
-
-## Planned architecture
-
-- Interface: command handling and input validation.
-- Authentication and access control.
-- Cryptography: key displaying, encryption and decryption.
-- Storage: reading and safely updating encrypted vault data.
-
-## Build and run
-
-The project was built and tested on Ubuntu using WSL 2.
-
-### Dependencies
+On Debian or Ubuntu, install the build dependencies:
 
 ```bash
-sudo apt update
-sudo apt install build-essential git gdb libsodium-dev pkg-config
-```
-
-### Build
-
-Run from the repository root:
-
-```bash
+sudo apt install build-essential libsodium-dev pkg-config
 make
+make test
 ```
 
-### Run
+`make test` runs API and CLI tests in temporary directories. The test data is
+synthetic. Use `make sanitize` to build the CLI with AddressSanitizer and
+UndefinedBehaviorSanitizer, and `make clean` to remove generated binaries.
 
-```bash
-make run
-```
+## User manual
 
-The vault file is created as `passwords.vault` in the current directory.
-It is excluded from Git.
+Run `make run` from the repository directory. To keep demo data separate, start
+`build/password-manager` by its absolute path from a private working directory.
+The application uses `passwords.vault` in the working directory. The directory
+must belong to the current user and must have group and other write permissions
+disabled.
 
-### Sanitizer build
+| Option | Operation |
+| --- | --- |
+| 1 | Create a vault. Enter and confirm a master password, then enter one or more credentials. |
+| 2 | Unlock the vault and list entries. The service and username are visible, and the password is masked. |
+| 3 | Exit. |
+| 4 | Add a credential to an existing vault. |
+| 5 | View an individual entry after entering the master password and selecting its number. The password stays masked. |
+| 6 | Select a record and enter its replacement service, username and password. |
+| 7 | Select and delete a record. Double-check the number before submitting it. |
 
-```bash
-make sanitize
-./build/password-manager-sanitize
-```
+The program performs one operation per invocation. Use the current numbers
+shown by the program because deletion can change the numbering. Password input
+is hidden in an interactive terminal. Input lengths are measured in bytes.
+Service and username each allow 1–63 bytes, credential passwords 1–127 bytes,
+and the master password 1–255 bytes. There is no master-password recovery.
+Deletion removes the record from the current vault. Older backups can still
+contain it.
 
-### Clean generated files
+## Design and test results
 
-```bash
-make clean
-```
-## Current limitations
-
-- The prototype stores one credential.
-- Credentials cannot yet be updated or deleted.
-- The stored password is always masked after unlocking.
-- The vault location is currently fixed to `passwords.vault`.
-- Only the Linux command-line environment is supported.
-
-
-## Design documents
-
+- [Current architecture](docs/architecture.md)
 - [Threat model](docs/threat-model.md)
-- [Architecture](docs/architecture.md)
 - [Checkpoint 2 progress](docs/checkpoint-2-progress.md)
+- [Checkpoint 3 report draft](docs/checkpoint-3-report.md)
+- [Final report](docs/final-report.docx)
+- [Test results](docs/test-results.md)
 
-*ChatGPT by OpenAI helped with unfamiliar terms, assist with English language, and improved Markdown formatting.  I verified the build instructions by running them on Ubuntu using WSL 2*
+*ChatGPT by OpenAI assisted with unfamiliar terms, English and Markdown in the
+original README, and with implementation, tests and documentation for the final
+submission.*

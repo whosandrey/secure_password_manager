@@ -47,3 +47,31 @@ if printf '%s\n' "$create_log" "$add_log" "$unlock_log" "$failed_log" |
 fi
 
 echo "PASS: expected log events present, no test data in stderr"
+view=$(printf '5\nfake-master\n2\n' | "$vault_app")
+printf '%s\n' "$view" | grep -Fxq 'Service: mail-service'
+printf '%s\n' "$view" | grep -Fxq 'Password: ********'
+
+if printf '6\nfake-master\n99\n' | "$vault_app" ||
+   printf '7\nwrong-master\n1\n' | "$vault_app"; then
+    echo "FAIL: an invalid record change succeeded" >&2
+    exit 1
+fi
+
+edit_log=$(printf '6\nfake-master\n2\nnew\033service\ncarol-test\nfake-pass-c\n' | run_logged)
+printf '%s\n' "$edit_log" | grep -Fxq 'event=vault_update_entry result=success'
+delete_log=$(printf '7\nfake-master\n1\n' | run_logged)
+printf '%s\n' "$delete_log" | grep -Fxq 'event=vault_delete_entry result=success'
+updated=$(printf '2\nfake-master\n' | "$vault_app")
+printf '%s\n' "$updated" | grep -Fxq 'Service: new\x1Bservice'
+printf '%s\n' "$updated" | grep -Fxq 'Username: carol-test'
+if printf '%s\n' "$view" "$updated" "$edit_log" "$delete_log" |
+    grep -Eq 'fake-pass-[abc]|fake-master|wrong-master' ||
+    printf '%s\n' "$updated" | grep -Fq 'alice-test'; then
+    echo "FAIL: a deleted entry or secret appeared in output" >&2
+    exit 1
+fi
+
+printf '7\nfake-master\n1\n' | "$vault_app"
+empty=$(printf '2\nfake-master\n' | "$vault_app")
+printf '%s\n' "$empty" | grep -Fxq 'Vault is empty.'
+echo "PASS: masked retrieval, update, deletion, input escaping and empty vault"
