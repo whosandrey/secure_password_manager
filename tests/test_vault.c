@@ -90,6 +90,23 @@ int main(void)
     assert(status == VAULT_SUCCESS);
     assert(reopened.count == 2);
 
+    struct VaultRecord replacement = {
+        .service = "updated",
+        .username = "carol",
+        .password = "updated-test-password"
+    };
+    assert(vault_change_entry(path, master_password, 1, &replacement)
+           == VAULT_SUCCESS);
+    assert(vault_change_entry(path, "wrong-master-password", 0, NULL)
+           == VAULT_AUTH_FAILED);
+    assert(vault_change_entry(path, master_password, 2, NULL)
+           == VAULT_FAILURE);
+    assert(vault_change_entry(path, master_password, 0, NULL) == VAULT_SUCCESS);
+    assert(vault_unlock(path, master_password, &reopened) == VAULT_SUCCESS);
+    assert(reopened.count == 1);
+    assert(strcmp(reopened.records[0].password, replacement.password) == 0);
+    vault_record_clear(&replacement);
+
     vault_data_clear(&initial);
     vault_data_clear(&reopened);
 

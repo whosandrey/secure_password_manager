@@ -29,7 +29,7 @@ sanitize: $(SOURCES) $(HEADERS)
 >-o $(SANITIZER_TARGET) $(LDLIBS)
 
 clean:
->rm -f $(TARGET) $(SANITIZER_TARGET) build/*.o
+>rm -f $(TARGET) $(SANITIZER_TARGET) $(TEST_TARGET) build/*.o
 
 TEST_TARGET := build/test-vault
 

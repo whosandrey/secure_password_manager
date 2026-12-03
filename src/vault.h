@@ -44,6 +44,14 @@ int vault_add_entry(
     const struct VaultRecord *entry
 );
 
+/* Index is zero-based. A NULL replacement deletes the record. */
+int vault_change_entry(
+    const char *path,
+    const char *master_password,
+    unsigned int index,
+    const struct VaultRecord *replacement
+);
+
 void vault_record_clear(struct VaultRecord *record);
 void vault_data_clear(struct VaultData *data);
 
